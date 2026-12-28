@@ -99,6 +99,7 @@ export default function Header(): React.ReactElement {
       { href: "/services/reports", label: "Reports" },
       { href: "/services/rectification", label: "Rectification" },
       { href: "/services/cloud", label: "Cloud" },
+      { href: "/services/panchang", label: "Panchang" },
     ],
     []
   );

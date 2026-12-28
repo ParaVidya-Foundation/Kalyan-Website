@@ -1,9 +1,5 @@
-"use client";
-
-import React from "react";
 import Image from "next/image";
 import Herotext from "./Herotext";
-import MovingGradient from "../store/Perfume/MovingGradient";
 
 const HomeHero: React.FC = () => {
   return (

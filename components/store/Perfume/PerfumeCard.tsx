@@ -4,13 +4,7 @@ import React, { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Heart } from "lucide-react";
-
-export type Perfume = {
-  id: number;
-  name: string;
-  price: number;
-  images: [string, string]; // [default, hover]
-};
+import type { Perfume } from "@/data/perfume-catalog";
 
 export type PerfumeCardProps = {
   item: Perfume;

@@ -1,5 +1,3 @@
-"use client";
-
 import PerfumePlanet from "@/components/store/Perfume/PerfumePlanet";
 import PerfumeGrid from "@/components/store/Perfume/PerfumeGrid";
 import MovingGradient from "@/components/store/Perfume/MovingGradient";
@@ -7,10 +5,12 @@ import MakingPerfume from "@/components/store/Perfume/MakingPerfume";
 import Image from "next/image";
 import PerfumeZodiac from "@/components/store/Perfume/PerfumeZodiac";
 import PerfumeZodiacGrid from "@/components/store/Perfume/PerfumeZodiacGrid";
+import OpenAnandRasa from "@/components/OpenAnandRasa";
 
 export default function PerfumePage() {
   return (
     <div className="relative w-full overflow-visible [--header-h:70px] [--hero-h:110vh]">
+      <OpenAnandRasa />
       {/* ====================== GLOBAL BACKGROUND ====================== */}
       <div className="absolute inset-0 -z-10">
         <MovingGradient />
@@ -86,7 +86,7 @@ export default function PerfumePage() {
     alt="Accessories"
     width={2000}         // big enough to remain HD
     height={800}         // EXACT height you want
-    priority
+      loading="lazy"
     unoptimized  
     className="max-h-[800px] w-auto object-cover"
   />
