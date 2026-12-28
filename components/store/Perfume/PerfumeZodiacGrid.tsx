@@ -1,89 +1,16 @@
+"use client";
+
 import React from "react";
-import { PerfumeCard, type Perfume } from "./PerfumeCard";
+import { PerfumeCard } from "./PerfumeCard";
+import { zodiacPerfumes } from "@/data/perfume-catalog";
 import { StructuredData } from "@/components/structured-data";
 import type { WithContext, Thing } from "schema-dts";
-
-/** Your 8 products */
-const perfumes: Perfume[] = [
-  {
-    id: 1,
-    name: "Aries",
-    price: 15.0,
-    images: ["/Service/Perfume/Zodiac/aries1.webp", "/Service/Perfume/Zodiac/aries.webp"],
-  },
-  {
-    id: 2,
-    name: "Taurus",
-    price: 18.0,
-    images: ["/Service/Perfume/Zodiac/taurus1.webp", "/Service/Perfume/Zodiac/taurus.webp"],
-  },
-  {
-    id: 3,
-    name: "Gemini",
-    price: 17.0,
-    images: ["/Service/Perfume/Zodiac/gemini1.webp", "/Service/Perfume/Zodiac/gemini.webp"],
-  },
-  {
-    id: 4,
-    name: "Cancer",
-    price: 19.0,
-    images: ["/Service/Perfume/Zodiac/cancer1.webp", "/Service/Perfume/Zodiac/cancer.webp"],
-  },
-  {
-    id: 5,
-    name: "Leo",
-    price: 20.0,
-    images: ["/Service/Perfume/Zodiac/leo1.webp", "/Service/Perfume/Zodiac/leo.webp"],
-  },
-  {
-    id: 6,
-    name: "Virgo",
-    price: 18.0,
-    images: ["/Service/Perfume/Zodiac/virgo1.webp", "/Service/Perfume/Zodiac/virgo.webp"],
-  },
-  {
-    id: 7,
-    name: "Libra",
-    price: 19.0,
-    images: ["/Service/Perfume/Zodiac/libra1.webp", "/Service/Perfume/Zodiac/libra.webp"],
-  },
-  {
-    id: 8,
-    name: "Scorpio",
-    price: 21.0,
-    images: ["/Service/Perfume/Zodiac/scorpio1.webp", "/Service/Perfume/Zodiac/scorpio.webp"],
-  },
-  {
-    id: 9,
-    name: "Sagittarius",
-    price: 20.0,
-    images: ["/Service/Perfume/Zodiac/sagittarius1.webp", "/Service/Perfume/Zodiac/sagittarius.webp"],
-  },
-  {
-    id: 10,
-    name: "Capricorn",
-    price: 22.0,
-    images: ["/Service/Perfume/Zodiac/capricorn1.webp", "/Service/Perfume/Zodiac/capricorn.webp"],
-  },
-  {
-    id: 11,
-    name: "Aquarius",
-    price: 21.0,
-    images: ["/Service/Perfume/Zodiac/aquarius1.webp", "/Service/Perfume/Zodiac/aquarius.webp"],
-  },
-  {
-    id: 12,
-    name: "Pisces",
-    price: 19.0,
-    images: ["/Service/Perfume/Zodiac/pisces1.webp", "/Service/Perfume/Zodiac/pisces.webp"],
-  },
-];
 
 const PerfumeZodiacGrid = React.memo(function PerfumeZodiacGrid() {
   const jsonLd: WithContext<Thing> = {
     "@context": "https://schema.org",
     "@type": "ItemList" as const,
-    itemListElement: perfumes.map((p, i) => ({
+    itemListElement: zodiacPerfumes.map((p, i) => ({
       "@type": "ListItem" as const,
       position: i + 1,
       item: {
@@ -133,7 +60,7 @@ const PerfumeZodiacGrid = React.memo(function PerfumeZodiacGrid() {
         backdrop-blur-md
         "
       >
-        {perfumes.map((p, idx) => (
+        {zodiacPerfumes.map((p, idx) => (
           <li key={p.id} className="p-8">
             <PerfumeCard
               item={p}

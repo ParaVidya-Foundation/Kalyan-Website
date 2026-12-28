@@ -1,25 +1,16 @@
+"use client";
+
 import React from "react";
-import { PerfumeCard, type Perfume } from "./PerfumeCard";
+import { PerfumeCard } from "./PerfumeCard";
+import { planetaryPerfumes } from "@/data/perfume-catalog";
 import { StructuredData } from "@/components/structured-data";
 import type { WithContext, Thing } from "schema-dts";
-
-/** Your 8 products */
-const perfumes: Perfume[] = [
-  { id: 1, name: "Sun",        price: 15.0, images: ["/Service/Perfume/Planets/sun.webp", "/Service/Perfume/Bottles/saturn.png"] },
-  { id: 2, name: "Moon",        price: 22.0, images: ["/Service/Perfume/Planets/moon.webp", "/Service/Perfume/Bottles/saturn.png"] },
-  { id: 3, name: "Rahu",        price: 20.0, images: ["/Service/Perfume/Planets/rahu.webp", "/Service/Perfume/Bottles/saturn.png"] },
-  { id: 4, name: "Mars",price: 16.0, images: ["/Service/Perfume/Planets/mars.webp", "/Service/Perfume/Bottles/saturn.png"] },
-  { id: 5, name: "Mercury",      price: 19.0, images: ["/Service/Perfume/Planets/mercury.webp", "/Service/Perfume/Bottles/saturn.png"] },
-  { id: 6, name: "Jupiter",       price: 25.0, images: ["/Service/Perfume/Planets/jupiter.webp", "/Service/Perfume/Bottles/saturn.png"] },
-  { id: 7, name: "Venus",   price: 18.0, images: ["/Service/Perfume/Planets/venus.webp", "/Service/Perfume/Bottles/saturn.png"] },
-  { id: 8, name: "Saturn",        price: 21.0, images: ["/Service/Perfume/Planets/saturn.webp", "/Service/Perfume/Bottles/saturn.png"] },
-];
 
 const PerfumeGrid = React.memo(function PerfumeGrid() {
   const jsonLd: WithContext<Thing> = {
     "@context": "https://schema.org",
     "@type": "ItemList" as const,
-    itemListElement: perfumes.map((p, i) => ({
+    itemListElement: planetaryPerfumes.map((p, i) => ({
       "@type": "ListItem" as const,
       position: i + 1,
       item: {
@@ -69,7 +60,7 @@ const PerfumeGrid = React.memo(function PerfumeGrid() {
         backdrop-blur-md
         "
       >
-        {perfumes.map((p, idx) => (
+        {planetaryPerfumes.map((p, idx) => (
           <li key={p.id} className="p-8">
             <PerfumeCard
               item={p}
