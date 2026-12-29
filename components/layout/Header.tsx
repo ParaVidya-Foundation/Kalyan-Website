@@ -1,68 +1,63 @@
-// components/Header.tsx
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Geist } from "next/font/google";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, ChevronDown, Menu as MenuIcon, X } from "lucide-react";
 import { Menu, NavItem } from "@/components/UIComponents/navbar-menu";
+import { navigationGroups, type NavigationGroup, type NavigationLink } from "./navigation-data";
 
-// cspell:ignore aiblogs Vastu vastu
+const geist = Geist({ subsets: ["latin"], display: "swap" });
 
 export default function Header(): React.ReactElement {
+  const pathname = usePathname();
   const [active, setActive] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileActive, setMobileActive] = useState("services");
   const headerRef = useRef<HTMLElement | null>(null);
 
-  // Scroll behavior with throttling for performance
   useEffect(() => {
     let ticking = false;
     const onScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          setScrolled(window.scrollY > 20);
-          ticking = false;
-        });
-        ticking = true;
-      }
+      if (ticking) return;
+      window.requestAnimationFrame(() => {
+        setScrolled(window.scrollY > 20);
+        ticking = false;
+      });
+      ticking = true;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close menus on escape
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
         setActive(null);
         setMobileOpen(false);
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  // Close menu on outside click
   useEffect(() => {
-    const onDocClick = (e: MouseEvent) => {
-      if (!headerRef.current) return;
-      const target = e.target as Node;
-      if (!headerRef.current.contains(target)) {
+    const onPointerDown = (event: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
         setActive(null);
         setMobileOpen(false);
       }
     };
-    document.addEventListener("pointerdown", onDocClick);
-    return () => document.removeEventListener("pointerdown", onDocClick);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
   }, []);
 
-  // Prevent body scroll when mobile menu is open
   useEffect(() => {
-    if (mobileOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    document.body.style.overflow = mobileOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
@@ -73,578 +68,326 @@ export default function Header(): React.ReactElement {
     setMobileOpen(false);
   }, []);
 
-  const setActiveMemo = useCallback((v: string | null) => setActive(v), []);
-
-  // Memoized handlers for mobile menu toggle to prevent re-renders
-  const handleMobileOpen = useCallback(() => setMobileOpen(true), []);
-  const handleMobileClose = useCallback(() => setMobileOpen(false), []);
-
-  // Memoized data for better performance
-  const researchLinks = useMemo(
-    () => [
-      { href: "/research/research-papers", label: "Research Papers" },
-      { href: "/research/blogs", label: "Astrology Blogs" },
-      { href: "/research/aiblogs", label: "AI Blogs" },
-    ],
-    []
-  );
-
-  const services = useMemo(
-    () => [
-      { href: "/services/match-making", label: "Match Making" },
-      { href: "/services/perfume", label: "Perfume" },
-      { href: "/services/poster", label: "Poster" },
-      { href: "/services/gems", label: "Gems" },
-      { href: "/services/accessories", label: "Accessories" },
-      { href: "/services/reports", label: "Reports" },
-      { href: "/services/rectification", label: "Rectification" },
-      { href: "/services/cloud", label: "Cloud" },
-      { href: "/services/panchang", label: "Panchang" },
-    ],
-    []
-  );
-
-  const educationLinks = useMemo(
-    () => [
-      { href: "/education/certification", label: "Certification" },
-      { href: "/education/test", label: "Test" },
-      { href: "/education/Books", label: "Books" },
-    ],
-    []
-  );
-
-  const mobileToggleButton = mobileOpen ? (
-    <button
-      onClick={handleMobileClose}
-      className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-neutral-100 hover:bg-neutral-200 transition-colors duration-200"
-      aria-label="Toggle menu"
-      aria-expanded="true"
-      type="button"
-    >
-      <svg
-        width="20"
-        height="14"
-        viewBox="0 0 20 14"
-        fill="none"
-        className="transition-transform duration-300 rotate-90"
-      >
-        <rect
-          y="0"
-          width="20"
-          height="2"
-          rx="1"
-          fill="currentColor"
-          className="transition-all duration-300 transform opacity-0 translate-y-[6px]"
-        />
-        <rect
-          y="6"
-          width="20"
-          height="2"
-          rx="1"
-          fill="currentColor"
-          className="transition-all duration-300"
-        />
-        <rect
-          y="12"
-          width="20"
-          height="2"
-          rx="1"
-          fill="currentColor"
-          className="transition-all duration-300 transform opacity-0 -translate-y-[6px]"
-        />
-      </svg>
-    </button>
-  ) : (
-    <button
-      onClick={handleMobileOpen}
-      className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-neutral-100 hover:bg-neutral-200 transition-colors duration-200"
-      aria-label="Toggle menu"
-      aria-expanded="false"
-      type="button"
-    >
-      <svg
-        width="20"
-        height="14"
-        viewBox="0 0 20 14"
-        fill="none"
-        className="transition-transform duration-300"
-      >
-        <rect
-          y="0"
-          width="20"
-          height="2"
-          rx="1"
-          fill="currentColor"
-          className="transition-all duration-300 transform"
-        />
-        <rect
-          y="6"
-          width="20"
-          height="2"
-          rx="1"
-          fill="currentColor"
-          className="transition-all duration-300"
-        />
-        <rect
-          y="12"
-          width="20"
-          height="2"
-          rx="1"
-          fill="currentColor"
-          className="transition-all duration-300 transform"
-        />
-      </svg>
-    </button>
+  const groupIsCurrent = useCallback(
+    (group: NavigationGroup) => group.links.some((link) => pathname === link.href || pathname.startsWith(`${link.href}/`)),
+    [pathname]
   );
 
   return (
     <>
       <header
         ref={headerRef}
-        className="fixed inset-x-0 top-0 z-1000 transition-all duration-300"
+        className={`fixed inset-x-0 top-0 z-[1000] transition-all duration-300 ${geist.className}`}
         aria-label="Main navigation"
       >
-        <div className="mx-auto max-w-[1400px] px-6 lg:px-8">
+        <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
           <div
             className={`flex items-center justify-between rounded-2xl transition-all duration-500 ${
               scrolled
-                ? "bg-white/80 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.08)] px-6 py-4 my-3"
-                : "bg-transparent px-6 py-6 my-0"
+                ? "my-3 bg-white/90 px-4 py-3 shadow-[0_10px_36px_rgba(54,38,17,0.09)] backdrop-blur-2xl sm:px-6"
+                : "my-0 bg-transparent px-4 py-4 sm:px-6 sm:py-5"
             }`}
           >
-            {/* Logo */}
             <Link
               href="/"
-              className="flex items-center gap-3 z-20 group"
+              className="group z-20 flex shrink-0 items-center gap-3 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-4"
               onClick={closeAll}
               aria-label="Kalyan home"
             >
-              <div className="relative w-10 h-10 transition-transform duration-300 group-hover:scale-105">
-                <Image
-                  src="/Logo/Logo.svg"
-                  alt="Kalyan logo"
-                  fill
-                  sizes="40px"
-                  className="object-contain"
-                  priority
-                />
-              </div>
-              <span className="font-semibold text-base tracking-tight text-neutral-900">
-                Kalyan
+              <span className="relative size-10 transition-transform duration-300 group-hover:scale-105">
+                <Image src="/Logo/Logo.svg" alt="Kalyan logo" fill sizes="40px" className="object-contain" priority />
               </span>
+              <span className="text-base font-semibold tracking-tight text-neutral-900">Kalyan</span>
             </Link>
 
-            {/* Desktop Navigation */}
-            <nav className="hidden lg:flex items-center">
-              <Menu active={active} setActive={setActiveMemo}>
-                {/* Research */}
-                <NavItem label="Research" active={active} setActive={setActiveMemo}>
-                  <div className="grid grid-cols-[1fr_auto] gap-10 min-w-[680px]">
-                    <div className="space-y-5">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-4">
-                        Knowledge Base
-                      </p>
-                      <div className="space-y-3">
-                        {researchLinks.map((link) => (
-                          <Link
-                            key={link.href}
-                            href={link.href}
-                            onClick={closeAll}
-                            className="block text-[15px] leading-relaxed text-neutral-700 hover:text-orange-600 transition-colors duration-200"
-                          >
-                            {link.label}
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="rounded-2xl overflow-hidden w-[280px] h-[180px] relative">
-                      <Image
-                        src="/research.webp"
-                        alt="Research insights"
-                        fill
-                        sizes="280px"
-                        className="object-cover"
-                      />
-                    </div>
-                  </div>
-                </NavItem>
-
-                {/* Services */}
-                <NavItem label="Services" active={active} setActive={setActiveMemo}>
-                  <div className="grid grid-cols-3 gap-x-8 gap-y-4 min-w-[720px]">
-                    {services.map((service) => (
-                      <Link
-                        key={service.href}
-                        href={service.href}
-                        onClick={closeAll}
-                        className="text-[15px] leading-relaxed text-neutral-700 hover:text-orange-600 transition-colors duration-200 py-2"
-                      >
-                        {service.label}
-                      </Link>
-                    ))}
-                  </div>
-                </NavItem>
-
-                {/* AI Features */}
-                <NavItem label="AI Features" active={active} setActive={setActiveMemo}>
-                  <div className="grid grid-cols-2 gap-6 min-w-[620px]">
-                  <FeatureCard
-                      title="Vastu AI"
-                      desc="Spatial intelligence & energy mapping"
-                      img="/vastu.webp"
-                      href="/AIFeature/Vastu"
-                      onClick={closeAll}
-                    />
-                    <FeatureCard
-                      title="Face Reading"
-                      desc="Face reading"
-                      img="/Blogs/AIBlogs/AIASTRO.jpg"
-                      href="/AIFeature/Face"
-                      onClick={closeAll}
-                    />
-                    <FeatureCard
-                      title="Palmistry AI"
-                      desc="Deep AI-powered palm insights"
-                      img="/palmistry.webp"
-                      href="/AIFeature/Palmistry"
-                      onClick={closeAll}
-                    />
-                    
-                    <FeatureCard
-                      title="Numerology AI"
-                      desc="Deep AI-powered numerology insights"
-                      img="/numerology.webp"
-                      href="/AIFeature/Numerology"
-                      onClick={closeAll}
-                    />
-                     <FeatureCard
-                      title="Life Prediction"
-                      desc="Deep AI-powered life prediction insights"
-                      img="/Life.webp"
-                      href="/AIFeature/LifePrediction"
-                      onClick={closeAll}
-                    />
-                    
-                    <FeatureCard
-                      title="Aura Check"
-                      desc="Deep AI-powered aura check insights"
-                      img="/aura.webp"
-                      href="/AIFeature/AuraCheck"
-                      onClick={closeAll}
-                    />
-                  </div>
-                </NavItem>
-
-                {/* Education */}
-                <NavItem label="Education" active={active} setActive={setActiveMemo}>
-                  <div className="space-y-3 min-w-[280px]">
-                    {educationLinks.map((link) => (
-                      <Link
-                        key={link.href}
-                        href={link.href}
-                        onClick={closeAll}
-                        className="block text-[15px] leading-relaxed text-neutral-700 hover:text-orange-600 transition-colors duration-200 py-2"
-                      >
-                        {link.label}
-                      </Link>
-                    ))}
-                  </div>
-                </NavItem>
+            <nav className="hidden items-center lg:flex" aria-label="Primary navigation">
+              <Menu active={active} setActive={setActive}>
+                {navigationGroups.map((group) => (
+                  <NavItem
+                    key={group.id}
+                    id={group.id}
+                    label={group.label}
+                    active={active}
+                    setActive={setActive}
+                    selected={groupIsCurrent(group)}
+                  >
+                    <MegaMenuContent group={group} pathname={pathname} onNavigate={closeAll} />
+                  </NavItem>
+                ))}
               </Menu>
             </nav>
 
-            {/* Right Actions */}
-            <div className="flex items-center gap-4 z-20">
+            <div className="z-20 flex shrink-0 items-center gap-3 sm:gap-4">
               <Link
                 href="/login"
-                className="hidden sm:inline-flex items-center justify-center rounded-full bg-orange-500 hover:bg-orange-600 px-6 py-2.5 text-[14px] font-medium text-white transition-all duration-300 hover:shadow-lg hover:shadow-orange-500/25 active:scale-95"
+                className="hidden items-center justify-center rounded-full bg-orange-500 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-300 hover:bg-orange-600 hover:shadow-lg hover:shadow-orange-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 sm:inline-flex"
                 onClick={closeAll}
               >
                 Get Started
               </Link>
-
-              {/* Mobile Menu Toggle */}
-              {mobileToggleButton}
+              <button
+                type="button"
+                onClick={() => setMobileOpen((open) => !open)}
+                className="inline-flex size-10 items-center justify-center rounded-xl border border-[#e7dfd2] bg-white/85 text-neutral-800 shadow-sm transition-colors hover:bg-[#f7f3ec] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 lg:hidden"
+                aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
+                aria-expanded={mobileOpen}
+                aria-controls="mobile-navigation"
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={mobileOpen ? "close" : "open"}
+                    initial={{ opacity: 0, rotate: -35, scale: 0.8 }}
+                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                    exit={{ opacity: 0, rotate: 35, scale: 0.8 }}
+                    transition={{ duration: 0.16 }}
+                    className="flex"
+                  >
+                    {mobileOpen ? <X size={20} /> : <MenuIcon size={20} />}
+                  </motion.span>
+                </AnimatePresence>
+              </button>
             </div>
           </div>
         </div>
       </header>
 
-      {/* Mobile Menu Overlay */}
-      {mobileOpen && (
-        <div className="fixed left-0 right-0 bottom-0 top-[88px] z-40 lg:hidden">
-          <div
-            className="absolute inset-0 bg-black/20 backdrop-blur-sm"
-            onClick={closeAll}
-            aria-hidden="true"
-          />
-          <nav
-            className="absolute top-0 inset-x-0 mx-4 bg-white/95 backdrop-blur-2xl rounded-2xl shadow-2xl max-h-[calc(100vh-120px)] overflow-y-auto"
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            className={`fixed inset-x-0 bottom-0 top-[4.75rem] z-[900] lg:hidden ${geist.className}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            role="dialog"
+            aria-modal="true"
             aria-label="Mobile navigation"
           >
-            <div className="p-6 space-y-8">
-              {/* Research Section */}
-              <div>
-                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-4">
-                  Research
-                </h3>
-                <div className="space-y-3">
-                  {researchLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      onClick={closeAll}
-                      className="block text-[15px] leading-relaxed text-neutral-700 hover:text-orange-600 transition-colors py-2"
-                    >
-                      {link.label}
-                    </Link>
-                  ))}
+            <button
+              type="button"
+              className="absolute inset-0 bg-[#21190f]/20 backdrop-blur-[2px]"
+              aria-label="Close navigation"
+              onClick={closeAll}
+            />
+            <motion.nav
+              id="mobile-navigation"
+              aria-label="Mobile navigation links"
+              initial={{ opacity: 0, y: -8, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.985 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute inset-x-3 top-2 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-[1.6rem] border border-[#e9e1d5] bg-[#fffdfa] shadow-[0_24px_70px_rgba(54,38,17,0.18)] sm:inset-x-6"
+            >
+              <div className="p-4 sm:p-6">
+                <div className="mb-4 flex items-end justify-between border-b border-[#eee8de] pb-4">
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-orange-600">Discover KALYAN</p>
+                    <p className="mt-1 font-serif text-2xl text-[#31271d]">Explore your path</p>
+                  </div>
+                  <span className="pb-1 text-xs text-neutral-500">Choose a collection</span>
                 </div>
-              </div>
 
-              {/* Services Section */}
-              <div>
-                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-4">
-                  Services
-                </h3>
-                <div className="grid grid-cols-2 gap-3">
-                  {services.map((service) => (
-                    <Link
-                      key={service.href}
-                      href={service.href}
-                      onClick={closeAll}
-                      className="text-[15px] leading-relaxed text-neutral-700 hover:text-orange-600 transition-colors py-2"
-                    >
-                      {service.label}
-                    </Link>
-                  ))}
+                <div className="space-y-2">
+                  {navigationGroups.map((group) => {
+                    const expanded = mobileActive === group.id;
+                    const panelId = `mobile-nav-panel-${group.id}`;
+                    const sections = group.links.reduce<Array<{ label: string; links: NavigationLink[] }>>((result, link) => {
+                      const label = link.category ?? group.label;
+                      const section = result.find((item) => item.label === label);
+                      if (section) section.links.push(link);
+                      else result.push({ label, links: [link] });
+                      return result;
+                    }, []);
+                    return (
+                      <section key={group.id} className="overflow-hidden rounded-2xl border border-[#eee8de] bg-white">
+                        <button
+                          type="button"
+                          aria-expanded={expanded}
+                          aria-controls={panelId}
+                          onClick={() => setMobileActive(expanded ? "" : group.id)}
+                          className={`flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors ${expanded ? "bg-[#fbf7f0]" : "hover:bg-[#fbf9f5]"}`}
+                        >
+                          <span>
+                            <span className="block text-sm font-semibold text-[#34291f]">{group.label}</span>
+                            <span className="mt-0.5 block text-xs text-neutral-500">{group.eyebrow}</span>
+                          </span>
+                          <ChevronDown size={17} className={`shrink-0 text-orange-600 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`} />
+                        </button>
+                        <AnimatePresence initial={false}>
+                          {expanded && (
+                            <motion.div
+                              id={panelId}
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: "auto", opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.2, ease: "easeOut" }}
+                              className="overflow-hidden"
+                            >
+                              <div className="space-y-3 px-2 pb-2">
+                                {sections.map((section) => (
+                                  <section key={section.label}>
+                                    {sections.length > 1 && <h3 className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-[#94734e]">{section.label}</h3>}
+                                    <div className="grid gap-1">
+                                      {section.links.map((link) => (
+                                        sections.length > 1
+                                          ? <ServiceLink key={link.href} link={link} pathname={pathname} onNavigate={closeAll} />
+                                          : <NavigationCard key={link.href} link={link} pathname={pathname} onNavigate={closeAll} compact />
+                                      ))}
+                                    </div>
+                                  </section>
+                                ))}
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </section>
+                    );
+                  })}
                 </div>
+
+                <Link
+                  href="/login"
+                  onClick={closeAll}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-orange-500 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2"
+                >
+                  Get Started <ArrowUpRight size={16} />
+                </Link>
               </div>
-
-              {/* AI Features Section */}
-              <div>
-                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-4">
-                  AI Features
-                </h3>
-                <div className="space-y-4">
-                  <Link
-                    href="/AIFeature/Vastu"
-                    onClick={closeAll}
-                    className="flex items-center gap-4 p-4 rounded-xl bg-neutral-50 hover:bg-neutral-100 transition-colors"
-                  >
-                    <div className="relative w-16 h-12 rounded-lg overflow-hidden shrink-0">
-                      <Image
-                        src="/vastu.webp"
-                        alt=""
-                        fill
-                        sizes="64px"
-                        className="object-cover"
-                      />
-                    </div>
-                    <div>
-                      <h4 className="text-[15px] font-semibold text-neutral-900">
-                        Vastu AI
-                      </h4>
-                      <p className="text-[13px] text-neutral-600">
-                        Spatial intelligence
-                      </p>
-                    </div>
-                  </Link>
-
-
-                  <Link
-                    href="/AIFeature/Face"
-                    onClick={closeAll}
-                    className="flex items-center gap-4 p-4 rounded-xl bg-neutral-50 hover:bg-neutral-100 transition-colors"
-                  >
-                    <div className="relative w-16 h-12 rounded-lg overflow-hidden shrink-0">
-                      <Image
-                        src="/images/face.png"
-                        alt=""
-                        fill
-                        sizes="64px"
-                        className="object-cover"
-                      />
-                    </div>
-                    <div>
-                      <h4 className="text-[15px] font-semibold text-neutral-900">
-                        Face Reading
-                      </h4>
-                      <p className="text-[13px] text-neutral-600">
-                        Face reading
-                      </p>
-                    </div>
-                  </Link>
-
-                  <Link
-                    href="/AIFeature/Face"
-                    onClick={closeAll}
-                    className="flex items-center gap-4 p-4 rounded-xl bg-neutral-50 hover:bg-neutral-100 transition-colors"
-                  >
-                    <div className="relative w-16 h-12 rounded-lg overflow-hidden shrink-0">
-                      <Image
-                        src="/images/face.png"
-                        alt=""
-                        fill
-                        sizes="64px"
-                        className="object-cover"
-                      />
-                    </div>
-                    <div>
-                      <h4 className="text-[15px] font-semibold text-neutral-900">
-                        Face Reading
-                      </h4>
-                      <p className="text-[13px] text-neutral-600">
-                        Face reading
-                      </p>
-                    </div>
-                  </Link>
-
-
-                  <Link
-                    href="/AIFeature/Numerology"
-                    onClick={closeAll}
-                    className="flex items-center gap-4 p-4 rounded-xl bg-neutral-50 hover:bg-neutral-100 transition-colors"
-                  >
-                    <div className="relative w-16 h-12 rounded-lg overflow-hidden shrink-0">
-                      <Image
-                        src="/numerology.webp"
-                        alt=""
-                        fill
-                        sizes="64px"
-                        className="object-cover"
-                      />
-                    </div>
-                    <div>
-                      <h4 className="text-[15px] font-semibold text-neutral-900">
-                        Numerology AI
-                      </h4>
-                      <p className="text-[13px] text-neutral-600">
-                        Numerology insights
-                      </p>
-                    </div>
-                  </Link>
-
-                  <Link
-                    href="/AIFeature/LifePrediction"
-                    onClick={closeAll}
-                    className="flex items-center gap-4 p-4 rounded-xl bg-neutral-50 hover:bg-neutral-100 transition-colors"
-                  >
-                    <div className="relative w-16 h-12 rounded-lg overflow-hidden shrink-0">
-                      <Image
-                        src="/Life.webp"
-                        alt=""
-                        fill
-                        sizes="64px"
-                        className="object-cover"
-                      />
-                    </div>
-                    <div>
-                      <h4 className="text-[15px] font-semibold text-neutral-900">
-                        Life Prediction
-                      </h4>
-                      <p className="text-[13px] text-neutral-600">
-                        Life prediction 
-                      </p>
-                    </div>
-                  </Link>
-
-                  <Link
-                    href="/AIFeature/AuraCheck"
-                    onClick={closeAll}
-                    className="flex items-center gap-4 p-4 rounded-xl bg-neutral-50 hover:bg-neutral-100 transition-colors"
-                  >
-                    <div className="relative w-16 h-12 rounded-lg overflow-hidden shrink-0">
-                      <Image
-                        src="/aura.webp"
-                        alt=""
-                        fill
-                        sizes="64px"
-                        className="object-cover"
-                      />
-                    </div>
-                    <div>
-                      <h4 className="text-[15px] font-semibold text-neutral-900">
-                        Aura Check
-                      </h4>
-                      <p className="text-[13px] text-neutral-600">
-                        Aura check Gamification
-                      </p>
-                    </div>
-                  </Link>
-                </div>
-              </div>
-
-              {/* Education Section */}
-              <div>
-                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-4">
-                  Education
-                </h3>
-                <div className="space-y-3">
-                  {educationLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      onClick={closeAll}
-                      className="block text-[15px] leading-relaxed text-neutral-700 hover:text-orange-600 transition-colors py-2"
-                    >
-                      {link.label}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-
-              {/* Mobile CTA */}
-              <Link
-                href="/login"
-                onClick={closeAll}
-                className="block w-full text-center rounded-full bg-orange-500 hover:bg-orange-600 px-6 py-3 text-[15px] font-medium text-white transition-all duration-300"
-              >
-                Get Started
-              </Link>
-            </div>
-          </nav>
-        </div>
-      )}
+            </motion.nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }
 
-/* Feature Card Component */
-function FeatureCard({
-  title,
-  desc,
-  img,
-  href,
-  onClick,
+function MegaMenuContent({ group, pathname, onNavigate }: { group: NavigationGroup; pathname: string; onNavigate: () => void }) {
+  const sections = group.links.reduce<Array<{ label: string; links: NavigationLink[] }>>((result, link) => {
+    const label = link.category ?? group.label;
+    const section = result.find((item) => item.label === label);
+    if (section) section.links.push(link);
+    else result.push({ label, links: [link] });
+    return result;
+  }, []);
+
+  if (sections.length > 1) return <ServicesMenu label={group.label} sections={sections} pathname={pathname} onNavigate={onNavigate} />;
+
+  return (
+    <div className="overflow-hidden rounded-[1.75rem] border border-[#e9e1d5] bg-[#fffdfa] shadow-[0_24px_80px_rgba(54,38,17,0.16)]">
+      <div className="px-6 pb-2 pt-5 xl:px-7">
+        <h2 className="text-xl font-semibold leading-tight text-[#30261c]">Explore {group.label}</h2>
+      </div>
+      <div className="grid max-h-[calc(100dvh-12rem)] grid-cols-3 gap-2 overflow-y-auto overscroll-contain px-4 pb-4 pt-2 xl:gap-3 xl:px-5 xl:pb-5">
+        {group.links.map((link) => (
+          <NavigationCard key={link.href} link={link} pathname={pathname} onNavigate={onNavigate} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The long menu: plain columns that scroll inside the panel when the window is short. */
+function ServicesMenu({
+  label,
+  sections,
+  pathname,
+  onNavigate,
 }: {
-  title: string;
-  desc: string;
-  img: string;
-  href: string;
-  onClick?: () => void;
+  label: string;
+  sections: Array<{ label: string; links: NavigationLink[] }>;
+  pathname: string;
+  onNavigate: () => void;
 }) {
+  // A section of one or two links goes under the last column instead of taking its own.
+  const columns = sections.filter((section) => section.links.length > 2).map((section) => [section]);
+  columns[columns.length - 1]?.push(...sections.filter((section) => section.links.length <= 2));
+
+  return (
+    <div className="overflow-hidden rounded-2xl border border-[#e9e1d5] bg-[#fffdfa] shadow-[0_24px_80px_rgba(54,38,17,0.16)]">
+      <h2 className="sr-only">Explore {label}</h2>
+      <div className="grid max-h-[min(calc(100dvh-7.5rem),38rem)] grid-cols-3 gap-x-4 overflow-y-auto overscroll-contain p-4 [scrollbar-color:#d9cbb7_transparent] [scrollbar-width:thin] xl:gap-x-6 xl:px-6 xl:py-5">
+        {columns.map((column) => (
+          <div key={column[0].label} className="min-w-0 space-y-4">
+            {column.map((section) => (
+              <section key={section.label}>
+                <h3 className="mb-1.5 px-2.5 text-[11px] font-medium uppercase tracking-[0.14em] text-[#94734e]">{section.label}</h3>
+                <ul>
+                  {section.links.map((link) => (
+                    <li key={link.href}>
+                      <ServiceLink link={link} pathname={pathname} onNavigate={onNavigate} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ServiceLink({ link, pathname, onNavigate }: { link: NavigationLink; pathname: string; onNavigate: () => void }) {
+  const Icon = link.icon;
+  const current = pathname === link.href || pathname.startsWith(`${link.href}/`);
+
   return (
     <Link
-      href={href}
-      onClick={onClick}
-      className="group flex gap-4 rounded-2xl p-4 hover:bg-neutral-50 transition-all duration-300"
+      href={link.href}
+      onClick={onNavigate}
+      aria-current={current ? "page" : undefined}
+      className={`group flex items-start gap-3 rounded-lg px-2.5 py-2 transition-colors duration-150 hover:bg-[#f8f2e8] focus-visible:bg-[#f8f2e8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-300 ${
+        current ? "bg-[#f8f2e8]" : ""
+      }`}
     >
-      <div className="relative w-24 h-16 rounded-xl overflow-hidden shrink-0">
-        <Image
-          src={img}
-          alt=""
-          fill
-          sizes="96px"
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-        />
-      </div>
-      <div className="flex flex-col justify-center">
-        <h4 className="text-[15px] font-semibold text-neutral-900 mb-1">
-          {title}
-        </h4>
-        <p className="text-[13px] text-neutral-600 leading-snug">{desc}</p>
-      </div>
+      <Icon size={18} strokeWidth={1.5} className="mt-px shrink-0 text-[#9d6731] transition-colors duration-150 group-hover:text-orange-700" aria-hidden="true" />
+      <span className="min-w-0">
+        <span className="block text-sm font-medium leading-5 text-[#34291f] group-hover:text-orange-700">{link.label}</span>
+        <span className="block text-xs leading-[1.4] text-neutral-500">{link.description}</span>
+      </span>
+    </Link>
+  );
+}
+
+function NavigationCard({
+  link,
+  pathname,
+  onNavigate,
+  compact = false,
+}: {
+  link: NavigationLink;
+  pathname: string;
+  onNavigate: () => void;
+  compact?: boolean;
+}) {
+  const Icon = link.icon;
+  const current = pathname === link.href || pathname.startsWith(`${link.href}/`);
+
+  return (
+    <Link
+      href={link.href}
+      onClick={onNavigate}
+      aria-current={current ? "page" : undefined}
+      className={`group flex min-w-0 items-start gap-3 rounded-2xl border border-transparent text-left transition-all duration-200 hover:border-[#eee5d8] hover:bg-[#fbf8f2] focus-visible:border-orange-300 focus-visible:bg-[#fbf8f2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-200 ${
+        compact ? "px-3 py-3" : "px-3.5 py-3.5 xl:px-4 xl:py-4"
+      } ${current ? "bg-[#fbf7f0]" : "bg-transparent"}`}
+    >
+      {link.image ? (
+        <span className="relative h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-[#f7f1e7] sm:h-[4.5rem] sm:w-24">
+          <Image src={link.image} alt="" fill sizes="96px" className="object-cover transition-transform duration-300 group-hover:scale-105" />
+        </span>
+      ) : (
+        <span className="flex size-8 shrink-0 items-center justify-center text-[#9d6731] transition-colors duration-200 group-hover:text-orange-700">
+          <Icon size={18} strokeWidth={1.7} aria-hidden="true" />
+        </span>
+      )}
+      <span className="min-w-0 flex-1 pt-0.5">
+        <span className="flex items-center justify-between gap-2">
+          <span className="min-w-0 text-[13px] font-semibold tracking-[-0.01em] text-[#34291f] group-hover:text-orange-700">{link.label}</span>
+          <ArrowUpRight size={14} className="shrink-0 -translate-x-1 text-orange-600 opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100" aria-hidden="true" />
+        </span>
+        <span className="mt-1 block text-[11px] leading-[1.45] text-neutral-500">{link.description}</span>
+      </span>
     </Link>
   );
 }

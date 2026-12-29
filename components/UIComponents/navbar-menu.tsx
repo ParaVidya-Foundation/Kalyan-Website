@@ -18,29 +18,67 @@ type MenuProps = {
  * - Coordinates state across NavItems
  */
 export function Menu({ active, setActive, children }: MenuProps) {
+  const closeTimer = useRef<number | null>(null);
   const items = React.Children.map(children, (child) =>
     React.isValidElement(child)
       ? React.cloneElement(child as React.ReactElement<any>, { active, setActive })
       : child
   );
 
+  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    const triggers = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("button[aria-haspopup='true']"));
+    const currentIndex = triggers.indexOf(event.target as HTMLButtonElement);
+    if (currentIndex < 0 || triggers.length === 0) return;
+    event.preventDefault();
+    const nextIndex = event.key === "Home"
+      ? 0
+      : event.key === "End"
+        ? triggers.length - 1
+        : (currentIndex + (event.key === "ArrowRight" ? 1 : -1) + triggers.length) % triggers.length;
+    triggers[nextIndex]?.focus();
+  };
+
+  useEffect(() => () => {
+    if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
+  }, []);
+
+  const keepMenuOpen = () => {
+    if (closeTimer.current !== null) {
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+  };
+
+  const scheduleClose = () => {
+    keepMenuOpen();
+    closeTimer.current = window.setTimeout(() => {
+      setActive(null);
+      closeTimer.current = null;
+    }, 140);
+  };
+
   return (
-    <nav
-      className="relative flex items-center gap-2"
-      onMouseLeave={() => setActive(null)}
-      role="navigation"
-      aria-label="Primary navigation"
+    <div
+      className="relative flex items-center gap-1.5"
+      onMouseEnter={keepMenuOpen}
+      onMouseLeave={scheduleClose}
+      onKeyDown={onKeyDown}
+      role="group"
+      aria-label="Explore Kalyan"
     >
       {items}
-    </nav>
+    </div>
   );
 }
 
 type NavItemProps = {
+  id?: string;
   label: string;
   active?: string | null;
   setActive?: (v: string | null) => void;
   children?: React.ReactNode;
+  selected?: boolean;
 };
 
 /**
@@ -50,18 +88,16 @@ type NavItemProps = {
  * - Touch-friendly click toggle
  * - ARIA compliant
  */
-export function NavItem({ label, active, setActive, children }: NavItemProps) {
+export function NavItem({ id, label, active, setActive, children, selected = false }: NavItemProps) {
   const open = active === label;
-  const panelId = `nav-panel-${label.replace(/\s+/g, "-").toLowerCase()}`;
+  const key = id ?? label.replace(/\s+/g, "-").toLowerCase();
+  const panelId = `nav-panel-${key}`;
+  const triggerId = `nav-trigger-${key}`;
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
 
   // Open on hover (desktop)
-  const onOpen = useCallback(() => {
-    if (window.innerWidth >= 1024) {
-      setActive?.(label);
-    }
-  }, [label, setActive]);
+  const onOpen = useCallback(() => setActive?.(label), [label, setActive]);
 
   // Close handler
   const onClose = useCallback(() => setActive?.(null), [setActive]);
@@ -77,17 +113,17 @@ export function NavItem({ label, active, setActive, children }: NavItemProps) {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         onToggle();
-      } else if (e.key === "ArrowDown" && !open) {
+      } else if (e.key === "ArrowDown") {
         e.preventDefault();
-        setActive?.(label);
-        setTimeout(() => {
+        if (!open) setActive?.(label);
+        window.requestAnimationFrame(() => {
           const panel = panelRef.current;
           if (!panel) return;
           const focusable = panel.querySelector<HTMLElement>(
             'a, button, input, textarea, [tabindex]:not([tabindex="-1"])'
           );
           focusable?.focus();
-        }, 100);
+        });
       } else if (e.key === "Escape") {
         e.preventDefault();
         onClose();
@@ -124,40 +160,33 @@ export function NavItem({ label, active, setActive, children }: NavItemProps) {
     };
   }, [open, onClose]);
 
-  const navButton = open ? (
+  const navButton = (
     <button
       ref={buttonRef}
+      id={triggerId}
       aria-haspopup="true"
-      aria-expanded="true"
+      aria-expanded={open}
       aria-controls={panelId}
+      aria-label={`${label}${selected ? ", current section" : ""}`}
       onClick={onToggle}
       onKeyDown={onKeyDown}
-      className="group flex items-center gap-1.5 px-3 py-2 text-[15px] font-medium text-neutral-700 hover:text-neutral-900 transition-colors duration-200 rounded-lg hover:bg-neutral-50/50"
+      className={`group relative flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-[14px] font-medium tracking-[-0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-300 focus-visible:ring-offset-2 ${
+        open || selected
+          ? "bg-[#f7f1e7] text-[#402e1f]"
+          : "text-neutral-700 hover:bg-white/70 hover:text-neutral-900"
+      }`}
       type="button"
     >
       <span>{label}</span>
       <ChevronDown
-        size={16}
-        className="transition-all duration-300 rotate-180 text-orange-500"
-        strokeWidth={2}
+        size={15}
+        className={`transition-all duration-200 ${open ? "rotate-180 text-orange-600" : "text-neutral-400 group-hover:text-orange-600"}`}
+        strokeWidth={1.8}
+        aria-hidden="true"
       />
-    </button>
-  ) : (
-    <button
-      ref={buttonRef}
-      aria-haspopup="true"
-      aria-expanded="false"
-      aria-controls={panelId}
-      onClick={onToggle}
-      onKeyDown={onKeyDown}
-      className="group flex items-center gap-1.5 px-3 py-2 text-[15px] font-medium text-neutral-700 hover:text-neutral-900 transition-colors duration-200 rounded-lg hover:bg-neutral-50/50"
-      type="button"
-    >
-      <span>{label}</span>
-      <ChevronDown
-        size={16}
-        className="transition-all duration-300 text-neutral-400 group-hover:text-neutral-600"
-        strokeWidth={2}
+      <span
+        className={`absolute inset-x-3 bottom-0 h-[2px] origin-center rounded-full bg-orange-500 transition-transform duration-200 ${open || selected ? "scale-x-100" : "scale-x-0"}`}
+        aria-hidden="true"
       />
     </button>
   );
@@ -168,30 +197,23 @@ export function NavItem({ label, active, setActive, children }: NavItemProps) {
 
       <AnimatePresence>
         {open && (
-          <motion.div
+          <div
             ref={panelRef}
             id={panelId}
             role="region"
-            aria-label={`${label} submenu`}
-            initial={{ opacity: 0, y: 8, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.96 }}
-            transition={{
-              duration: 0.25,
-              ease: [0.16, 1, 0.3, 1],
-            }}
-            className="absolute left-1/2 top-full z-50 mt-3 -translate-x-1/2"
-            style={{
-              transformOrigin: "top center",
-            }}
+            aria-labelledby={triggerId}
+            className="fixed left-1/2 top-[5rem] z-[1001] w-[calc(100vw-2rem)] max-w-[70rem] -translate-x-1/2"
           >
-            <div
-              className="rounded-3xl bg-white/95 backdrop-blur-2xl border border-neutral-200/60 shadow-[0_20px_70px_-10px_rgba(0,0,0,0.15)] p-8"
-              onMouseLeave={onClose}
+            <motion.div
+              initial={{ opacity: 0, y: -7, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -7, scale: 0.985 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              style={{ transformOrigin: "top center" }}
             >
               {children}
-            </div>
-          </motion.div>
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
     </div>
