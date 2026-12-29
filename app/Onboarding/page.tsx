@@ -1,9 +1,12 @@
-"use client";
-
+import { redirect } from "next/navigation";
 import CloudScene from "@/components/login/cloudbg";
 import OnboardingForm from "@/components/login/Onboardingform";
+import { DASHBOARD_SSO, DASHBOARD_URL } from "@/lib/dashboard";
 
 export default function OnboardingPage() {
+  // Until the dashboard can take the answers, its own welcome steps are the ones that save them.
+  if (!DASHBOARD_SSO) redirect(`${DASHBOARD_URL}/welcome`);
+
   return (
     <main className="relative w-full min-h-screen overflow-hidden">
       {/* GPU CLOUD BACKGROUND */}

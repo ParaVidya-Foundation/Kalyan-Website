@@ -2,7 +2,7 @@
 export const DASHBOARD_URL = (process.env.NEXT_PUBLIC_DASHBOARD_URL || "https://kalyan-dashboard.vercel.app").replace(/\/+$/, "")
 
 /**
- * Set to "1" only once the live dashboard answers /auth/sso/login and /auth/sso/enter. Until then its own
+ * Set to "1" only once the live dashboard answers /auth/sso/login, /auth/sso/enter and /auth/sso/onboarding. Until then its own
  * login page takes email sign-ins, and this site keeps no marker (which would lead visitors to a missing page).
  */
 export const DASHBOARD_SSO = process.env.NEXT_PUBLIC_DASHBOARD_SSO === "1"
