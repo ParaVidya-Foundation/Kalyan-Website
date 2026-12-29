@@ -186,7 +186,9 @@ export default function OnboardingForm() {
   }, [ready, step, a]);
 
   // A new step starts at its top, also on a phone.
-  useEffect(() => window.scrollTo({ top: 0 }), [step]);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [step]);
 
   // Point at the first thing to correct.
   useEffect(() => {
