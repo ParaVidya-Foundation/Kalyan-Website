@@ -9,6 +9,7 @@ import React, {
   useState,
 } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { DASHBOARD_URL } from "@/lib/dashboard";
 
 type Payload = {
   dob: string; // yyyy-mm-dd
@@ -21,7 +22,7 @@ type Payload = {
   optIn?: boolean;
 };
 
-const PRODUCTION_REDIRECT = "https://production.d2nkdppxtco2uf.amplifyapp.com/";
+const PRODUCTION_REDIRECT = `${DASHBOARD_URL}/welcome`;
 
 /**
  * OnboardingForm

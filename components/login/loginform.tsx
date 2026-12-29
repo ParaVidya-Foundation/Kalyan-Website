@@ -1,62 +1,58 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Eye, EyeOff, Mail, Lock } from "lucide-react";
+import { DASHBOARD_SSO, DASHBOARD_URL } from "@/lib/dashboard";
 
 type Props = {
   onSwitch?: () => void; // switch to signup
-  onSuccessRedirect?: string;
 };
 
-const DEFAULT_REDIRECT = "https://production.d2nkdppxtco2uf.amplifyapp.com/";
+/** Why the dashboard sent somebody back here (?error=…). */
+const SIGN_IN_ERRORS: Record<string, string> = {
+  invalid: "Email or password is incorrect.",
+  unconfirmed: "Please confirm your email address first. Check your inbox for the link.",
+  account: "This account is unavailable. Please contact support.",
+  busy: "Too many attempts. Please wait a few minutes and try again.",
+  unavailable: "Sign-in is temporarily unavailable.",
+};
 
-export default function LoginForm({ onSwitch, onSuccessRedirect }: Props) {
+export default function LoginForm({ onSwitch }: Props) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const redirectUrl = onSuccessRedirect ?? DEFAULT_REDIRECT;
+  useEffect(() => {
+    const reason = new URLSearchParams(window.location.search).get("error");
+    if (reason) setError(SIGN_IN_ERRORS[reason] ?? "Login failed. Please try again.");
+    // Back from the dashboard with the browser's Back button: the page returns as it was left.
+    const onShow = (e: PageTransitionEvent) => e.persisted && setLoading(false);
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
 
+  // The browser posts the form to the dashboard itself, which starts the session and opens.
   const submit = useCallback(
-    async (e: React.FormEvent<HTMLFormElement>) => {
-      e.preventDefault();
+    (e: React.FormEvent<HTMLFormElement>) => {
       setError(null);
-
       if (!email || !password) {
+        e.preventDefault();
         setError("Email and password are required.");
         return;
       }
-
-      try {
-        setLoading(true);
-
-        // TODO: replace with real login API
-        await new Promise((r) => setTimeout(r, 700));
-
-        window.location.assign(redirectUrl);
-      } catch {
-        setError("Login failed. Please try again.");
-      } finally {
-        setLoading(false);
-      }
+      setLoading(true);
     },
-    [email, password, redirectUrl]
+    [email, password]
   );
 
-  // Memoized OAuth handler to prevent re-renders
-  const oauth = useCallback((provider: "google" | "apple" | "github") => {
-    // Security: window.open with noopener equivalent via window features
-    const popup = window.open(
-      `/api/auth/oauth/${provider}`,
-      `_oauth_${provider}`,
-      "width=720,height=720,noopener,noreferrer"
-    );
-    // Additional security: ensure opener is null
-    if (popup) {
-      popup.opener = null;
+  const oauth = useCallback((provider: "google" | "apple") => {
+    if (provider === "apple") {
+      setError("Apple sign-in isn't available yet. Please use Google or your email.");
+      return;
     }
+    window.location.assign(`${DASHBOARD_URL}/auth/oauth/${provider}`);
   }, []);
 
   return (
@@ -68,7 +64,9 @@ export default function LoginForm({ onSwitch, onSuccessRedirect }: Props) {
         Sign in to your account
       </p>
 
-      <form onSubmit={submit} className="space-y-4" noValidate>
+      <form method="post" action={`${DASHBOARD_URL}/auth/sso/login`} onSubmit={submit} className="space-y-4" noValidate>
+        {DASHBOARD_SSO && (
+          <>
         {/* EMAIL */}
         <div>
           <label className="mb-1 block text-xs font-medium text-slate-700">
@@ -78,6 +76,7 @@ export default function LoginForm({ onSwitch, onSuccessRedirect }: Props) {
             <Mail size={16} className="text-slate-500" />
             <input
               type="email"
+              name="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@domain.com"
@@ -97,6 +96,7 @@ export default function LoginForm({ onSwitch, onSuccessRedirect }: Props) {
             <Lock size={16} className="text-slate-500" />
             <input
               type={showPassword ? "text" : "password"}
+              name="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
@@ -115,6 +115,9 @@ export default function LoginForm({ onSwitch, onSuccessRedirect }: Props) {
           </div>
         </div>
 
+          </>
+        )}
+
         {/* ERROR */}
         {error && (
           <div
@@ -127,13 +130,22 @@ export default function LoginForm({ onSwitch, onSuccessRedirect }: Props) {
 
         {/* ACTIONS */}
         <div className="flex gap-3 pt-2">
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex-1 rounded-lg bg-gradient-to-r from-sky-500 to-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow transition hover:scale-[1.01] disabled:opacity-60"
-          >
-            {loading ? "Signing in…" : "Sign in"}
-          </button>
+          {DASHBOARD_SSO ? (
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex-1 rounded-lg bg-gradient-to-r from-sky-500 to-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow transition hover:scale-[1.01] disabled:opacity-60"
+            >
+              {loading ? "Signing in…" : "Sign in"}
+            </button>
+          ) : (
+            <a
+              href={`${DASHBOARD_URL}/login`}
+              className="flex-1 rounded-lg bg-gradient-to-r from-sky-500 to-emerald-500 px-4 py-2 text-center text-sm font-semibold text-white shadow transition hover:scale-[1.01]"
+            >
+              Sign in with email
+            </a>
+          )}
 
           <button
             type="button"
